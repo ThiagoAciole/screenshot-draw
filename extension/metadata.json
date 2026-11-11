@@ -1,0 +1,9 @@
+{
+  "name": "Screenshot Draw",
+  "description": "Enhance GNOME's screenshot experience with intuitive annotation tools. Draw, highlight, add shapes, recognize text with OCR, and redact sensitive information.",
+  "uuid": "screenshot-draw@thiagoac.io",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
+  "settings-schema": "org.gnome.shell.extensions.screenshot-draw",
+  "version-name": "1.0.0",
+  "url": "https://github.com/ThiagoAciole/screenshot-draw"
+}

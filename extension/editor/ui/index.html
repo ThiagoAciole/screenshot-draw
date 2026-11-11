@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            http-equiv="Content-Security-Policy"
+            content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+        />
+        <title>Screenshot Draw</title>
+        <link rel="stylesheet" href="styles/tokens.css" />
+        <link rel="stylesheet" href="styles/layout.css" />
+        <link rel="stylesheet" href="styles/components.css" />
+        <script src="assets/fabric.min.js"></script>
+    </head>
+    <body>
+        <div class="sd-app" id="app">
+            <header class="sd-topbar" role="toolbar" aria-label="Ferramentas principais" id="topbar">
+                <div class="sd-group" role="group" aria-label="Ferramentas de edição">
+                    <button class="sd-btn sd-btn--icon" type="button" data-action="tool:select" data-tool="select" aria-pressed="false" title="Mover e selecionar (V)" aria-label="Mover e selecionar"></button>
+                    <button class="sd-btn sd-btn--icon" type="button" data-action="tool:pen" data-tool="pen" aria-pressed="false" title="Caneta (P)" aria-label="Caneta"></button>
+                    <button class="sd-btn sd-btn--icon" type="button" data-action="tool:text" data-tool="text" aria-pressed="false" title="Texto (T)" aria-label="Texto"></button>
+                    <button class="sd-btn sd-btn--icon" type="button" data-action="tool:shape" data-tool="shape" aria-pressed="false" title="Formas (R)" aria-label="Formas"></button>
+                    <button class="sd-btn sd-btn--icon" type="button" data-action="tool:crop" data-tool="crop" aria-pressed="false" title="Recortar (C)" aria-label="Recortar"></button>
+                    <button class="sd-btn sd-btn--icon" type="button" data-action="tool:redact" data-tool="redact" aria-pressed="false" title="Pixelizar ou ocultar (B)" aria-label="Pixelizar ou ocultar"></button>
+                </div>
+
+                <div class="sd-group" role="group" aria-label="Histórico">
+                    <button class="sd-btn sd-btn--icon" type="button" data-action="undo" id="btn-undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer" disabled></button>
+                    <button class="sd-btn sd-btn--icon" type="button" data-action="redo" id="btn-redo" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer" disabled></button>
+                </div>
+
+                <div class="sd-group is-low-priority" role="group" aria-label="Zoom">
+                    <button class="sd-btn sd-btn--icon" type="button" data-action="zoom-out" title="Diminuir zoom (Ctrl+−)" aria-label="Diminuir zoom"></button>
+                    <button class="sd-btn sd-zoom-value" type="button" data-action="zoom-reset" id="zoom-value" title="Ver em 100% (Ctrl+1)" aria-label="Zoom atual, clique para 100%">100%</button>
+                    <button class="sd-btn sd-btn--icon" type="button" data-action="zoom-in" title="Aumentar zoom (Ctrl++)" aria-label="Aumentar zoom"></button>
+                    <button class="sd-btn sd-btn--icon" type="button" data-action="zoom-fit" title="Ajustar à janela (Ctrl+0)" aria-label="Ajustar à janela"></button>
+                </div>
+
+                <div class="sd-group" role="group" aria-label="Saída">
+                    <button class="sd-btn sd-btn--icon" type="button" data-action="ocr" id="btn-ocr" title="Reconhecer texto (OCR)" aria-label="Reconhecer texto"></button>
+                    <button class="sd-btn sd-btn--icon" type="button" data-action="copy-image" id="btn-copy" title="Copiar imagem (Ctrl+Shift+C)" aria-label="Copiar imagem"></button>
+                    <button class="sd-btn sd-btn--icon sd-overflow" type="button" data-overflow-toggle aria-haspopup="menu" aria-expanded="false" title="Mais ações" aria-label="Mais ações"></button>
+                    <button class="sd-btn sd-btn--icon is-low-priority" type="button" data-action="save-as" title="Salvar como… (Ctrl+Shift+S)" aria-label="Salvar como"></button>
+                    <button class="sd-btn sd-btn--icon is-low-priority" type="button" data-action="clear-all" title="Remover todas as anotações" aria-label="Remover todas as anotações"></button>
+                </div>
+
+                <div class="sd-group sd-group--primary">
+                    <button class="sd-btn sd-btn--primary" type="button" data-action="done" id="btn-done" title="Salvar e concluir (Ctrl+S)"><span class="sd-btn__icon" aria-hidden="true"></span><span class="sd-btn__text">Salvar</span></button>
+                </div>
+
+                <div class="sd-topbar__menu" id="overflow-menu" role="menu" aria-label="Mais ações" hidden>
+                    <button class="sd-btn sd-menu-item" type="button" role="menuitem" data-action="zoom-out">Diminuir zoom</button>
+                    <button class="sd-btn sd-menu-item" type="button" role="menuitem" data-action="zoom-in">Aumentar zoom</button>
+                    <button class="sd-btn sd-menu-item" type="button" role="menuitem" data-action="zoom-fit">Ajustar à janela</button>
+                    <button class="sd-btn sd-menu-item" type="button" role="menuitem" data-action="zoom-reset">Zoom 100%</button>
+                    <button class="sd-btn sd-menu-item" type="button" role="menuitem" data-action="save-as">Salvar como…</button>
+                    <button class="sd-btn sd-menu-item sd-btn--destructive" type="button" role="menuitem" data-action="clear-all">Remover todas as anotações</button>
+                </div>
+            </header>
+
+            <main class="sd-stage" id="stage">
+                <canvas id="editor-canvas" aria-label="Captura de tela para anotar" tabindex="0"></canvas>
+                <div class="sd-stage__status" id="stage-status" role="status">Carregando captura…</div>
+            </main>
+
+            <footer class="sd-contextbar" id="contextbar" aria-label="Opções da ferramenta atual">
+                <div class="sd-context" id="context"></div>
+            </footer>
+        </div>
+
+        <div class="sd-toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+        <section class="sd-ocr" id="ocr-panel" aria-label="Texto reconhecido" hidden>
+            <div class="sd-ocr__header">
+                <span id="ocr-title">Texto reconhecido</span>
+                <button class="sd-btn sd-btn--icon sd-btn--ghost" type="button" id="ocr-close" aria-label="Fechar texto reconhecido"></button>
+            </div>
+            <textarea id="ocr-text" spellcheck="false" aria-label="Texto reconhecido, editável"></textarea>
+            <div class="sd-ocr__footer">
+                <button class="sd-btn sd-btn--primary" type="button" id="ocr-copy">Copiar texto</button>
+            </div>
+        </section>
+
+        <dialog class="sd-dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+            <form method="dialog" class="sd-dialog__form">
+                <div class="sd-dialog__body">
+                    <h2 class="sd-dialog__title" id="confirm-title"></h2>
+                    <p class="sd-dialog__text" id="confirm-text"></p>
+                </div>
+                <div class="sd-dialog__actions">
+                    <button class="sd-btn" type="submit" value="cancel" id="confirm-cancel">Cancelar</button>
+                    <button class="sd-btn" type="submit" value="alt" id="confirm-alt" hidden>Salvar como…</button>
+                    <button class="sd-btn sd-btn--primary" type="submit" value="ok" id="confirm-ok">Confirmar</button>
+                </div>
+            </form>
+        </dialog>
+
+        <script type="module" src="js/main.js"></script>
+    </body>
+</html>

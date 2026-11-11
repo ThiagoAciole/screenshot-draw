@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="screenshot-draw">
+  <schema id="org.gnome.shell.extensions.screenshot-draw" path="/org/gnome/shell/extensions/screenshot-draw/">
+    <key name="screenshot-directory" type="s">
+      <default>''</default>
+      <summary>Directory to monitor for screenshots</summary>
+      <description>Absolute path of the folder watched for new screenshots. If empty, the extension tries Pictures/Screenshots (and its localized names) and falls back to Pictures.</description>
+    </key>
+  </schema>
+</schemalist>

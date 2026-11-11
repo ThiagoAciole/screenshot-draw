@@ -1,0 +1,75 @@
+/*
+ * Design tokens for the Screenshot Draw editor.
+ * Inspired by the GNOME dark (Adwaita) palette. These are our own values:
+ * no GNOME or Adwaita stylesheet is copied, and this is not Libadwaita.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Typography: system UI font first, then common GNOME fonts, then generic. */
+  --sd-font-ui: "Adwaita Sans", "Cantarell", "Ubuntu", system-ui, sans-serif;
+  --sd-font-size-sm: 12px;
+  --sd-font-size-md: 13px;
+  --sd-font-size-lg: 15px;
+  --sd-font-weight-semibold: 600;
+
+  /* Surfaces */
+  --sd-bg-app: #242424;
+  --sd-bg-stage: #1b1b1b;
+  --sd-bg-header: #303030;
+  --sd-bg-card: #383838;
+  --sd-bg-raised: #454545;
+  --sd-bg-input: #2a2a2a;
+
+  /* Foreground */
+  --sd-fg: #f6f5f4;
+  --sd-fg-dim: #c0bfbc;
+  --sd-fg-disabled: rgba(246, 245, 244, 0.32);
+
+  /* Interactive states */
+  --sd-hover: rgba(255, 255, 255, 0.08);
+  --sd-pressed: rgba(255, 255, 255, 0.14);
+  --sd-selected-bg: rgba(53, 132, 228, 0.24);
+
+  /* Accent: #3584e4 is a reference only; it is used sparingly. */
+  --sd-accent: #3584e4;
+  --sd-accent-hover: #4a92e8;
+  --sd-accent-pressed: #1c71d8;
+  --sd-accent-fg: #ffffff;
+  --sd-destructive: #e01b24;
+  --sd-destructive-hover: #c01c28;
+  --sd-success: #2ec27e;
+  --sd-warning: #f5c211;
+
+  /* Borders, focus and elevation */
+  --sd-border: rgba(255, 255, 255, 0.1);
+  --sd-border-strong: rgba(255, 255, 255, 0.18);
+  --sd-focus-ring: 0 0 0 2px var(--sd-bg-stage), 0 0 0 4px #78aeed;
+  --sd-shadow-float: 0 8px 24px rgba(0, 0, 0, 0.48), 0 1px 3px rgba(0, 0, 0, 0.4);
+
+  /* Shape */
+  --sd-radius-sm: 6px;
+  --sd-radius-md: 8px;
+  --sd-radius-lg: 12px;
+
+  /* Spacing scale */
+  --sd-space-1: 4px;
+  --sd-space-2: 8px;
+  --sd-space-3: 12px;
+  --sd-space-4: 16px;
+
+  /* Layout dimensions */
+  --sd-topbar-height: 52px;
+  --sd-contextbar-height: 56px;
+  --sd-button-size: 34px;
+
+  /* Motion: 0 on purpose. WebKitGTK 6 stops advancing CSS transitions until the next input event,
+     so a 150 ms colour fade froze at ~60% and the pressed tool only looked selected after a click on the canvas. */
+  --sd-motion: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sd-motion: 0ms;
+  }
+}
