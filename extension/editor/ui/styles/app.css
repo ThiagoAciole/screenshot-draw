@@ -1,0 +1,314 @@
+/* Screenshot Draw editor. Colours come from tokens.css; this file only lays out the page. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sd-bg-stage);
+  color: var(--sd-fg);
+  font-family: var(--sd-font-ui);
+  font-size: var(--sd-font-size-md);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The canvas fills the window. Fabric wraps it in a container we position the same way. */
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.stage .canvas-container {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+}
+
+.status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--sd-fg-dim);
+}
+
+.status[hidden] {
+  display: none;
+}
+
+/* Floating toolbar, centred at the top. It wraps the stage without blocking the pointer
+   outside its own box. */
+.toolbar-wrap {
+  position: absolute;
+  top: var(--sd-space-3);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--sd-space-3);
+  pointer-events: none;
+}
+
+.toolbar {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sd-space-2);
+  max-width: 100%;
+  padding: 6px var(--sd-space-2);
+  background: var(--sd-bg-header);
+  border: 1px solid var(--sd-border);
+  border-radius: var(--sd-radius-lg);
+  box-shadow: var(--sd-shadow-float);
+}
+
+/* Each block of buttons sits on a rounded pill: tools, colour and thickness, history and zoom, copy and save. */
+.group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--sd-bg-raised);
+  border-radius: var(--sd-radius-lg);
+}
+
+.sep {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--sd-space-2);
+  background: var(--sd-border-strong);
+}
+
+.options {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.options:empty {
+  display: none;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sd-space-1);
+  height: var(--sd-button-size);
+  min-width: var(--sd-button-size);
+  padding: 0 var(--sd-space-2);
+  border: 0;
+  border-radius: var(--sd-radius-sm);
+  background: transparent;
+  color: var(--sd-fg);
+  font: inherit;
+  font-size: var(--sd-font-size-sm);
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--sd-hover);
+}
+
+.btn:active {
+  background: var(--sd-pressed);
+}
+
+.btn:disabled {
+  color: var(--sd-fg-disabled);
+  background: transparent;
+  cursor: default;
+}
+
+.btn[aria-pressed="true"] {
+  background: var(--sd-selected-bg);
+  color: var(--sd-fg);
+  box-shadow: inset 0 0 0 1.5px var(--sd-accent);
+}
+
+.btn--primary {
+  background: var(--sd-accent);
+  color: var(--sd-accent-fg);
+  font-weight: var(--sd-font-weight-semibold);
+}
+
+.btn--primary:hover {
+  background: var(--sd-accent-hover);
+}
+
+.btn--primary:active {
+  background: var(--sd-accent-pressed);
+}
+
+.btn--ghost:hover {
+  background: var(--sd-hover);
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--sd-focus-ring);
+}
+
+.zoom-label {
+  min-width: 52px;
+  color: var(--sd-fg-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* PNG icons: the mask is set inline; this only gives the box and the colour. */
+.ico {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+}
+
+/* Colour and thickness: a button that opens one popover at a time. */
+.picker {
+  position: relative;
+  display: flex;
+}
+
+.picker-btn {
+  gap: 4px;
+  padding: 0 6px;
+}
+
+.picker-btn svg {
+  color: var(--sd-fg-dim);
+}
+
+.color-dot {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  background: var(--sd-bg-raised);
+  border: 1px solid var(--sd-border);
+  border-radius: var(--sd-radius-md);
+  box-shadow: var(--sd-shadow-float);
+}
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(5, 20px);
+  gap: 8px;
+  padding: 12px;
+}
+
+.swatch {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--swatch);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+/* The chosen colour gets a ring, separated from the dot by the popover colour. */
+.swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--sd-bg-raised), 0 0 0 4px var(--sd-accent);
+}
+
+.swatch:focus-visible {
+  outline: none;
+  box-shadow: var(--sd-focus-ring);
+}
+
+.size-popover {
+  padding: 12px 14px;
+}
+
+.size-control {
+  display: flex;
+  align-items: center;
+  gap: var(--sd-space-2);
+  color: var(--sd-fg-dim);
+}
+
+.size-control input {
+  width: 140px;
+  margin: 0;
+  accent-color: var(--sd-accent);
+  cursor: pointer;
+}
+
+.size-control output {
+  min-width: 44px;
+  font-size: var(--sd-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: var(--sd-space-4);
+  transform: translateX(-50%);
+  max-width: min(560px, calc(100% - 32px));
+  padding: var(--sd-space-2) var(--sd-space-4);
+  background: var(--sd-bg-raised);
+  border: 1px solid var(--sd-border);
+  border-radius: var(--sd-radius-md);
+  box-shadow: var(--sd-shadow-float);
+  color: var(--sd-fg);
+  text-align: center;
+  pointer-events: none;
+}
+
+.toast[hidden] {
+  display: none;
+}
+
+.toast[data-type="success"] {
+  border-color: var(--sd-success);
+}
+
+.toast[data-type="error"] {
+  border-color: var(--sd-destructive);
+}
+
+@media (max-width: 700px) {
+  .toolbar {
+    gap: 0;
+    padding: 4px;
+  }
+
+  .sep {
+    margin: 0 4px;
+  }
+
+  .btn > span:not(.ico) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

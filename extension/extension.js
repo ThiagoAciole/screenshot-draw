@@ -8,9 +8,6 @@ import { Extension } from "resource:///org/gnome/shell/extensions/extension.js";
  * Watches the screenshots folder and opens each new capture in the editor.
  * The editor runs in a separate GJS process (editor/main.js) because GTK and
  * WebKitGTK must not be loaded inside the GNOME Shell process.
- *
- * OCR uses the system `tesseract` executable and its installed language packs;
- * no OCR engine is bundled with the extension.
  */
 
 const SCREENSHOT_PATTERN = /\.(png|jpe?g)$/i;

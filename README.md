@@ -1,347 +1,161 @@
-<div align="center">
+# Screenshot Draw
 
-<!-- Replace this path if your project icon lives elsewhere. -->
-<img src="screenshot-draw-icon.png" width="112" height="112" alt="Screenshot Draw icon" />
+**Annotate a screenshot in seconds, then paste it into an AI chat.**
 
-<h1>Screenshot Draw</h1>
+Screenshot Draw is a GNOME Shell extension. When GNOME saves a new screenshot, it opens a small editor so you can point at the error, hide anything sensitive, and copy the result to the clipboard. Nothing leaves your machine.
 
-<p><strong>A better way to annotate screenshots on GNOME.</strong></p>
+It is deliberately not an image editor. There are no layers, filters or text styling: just the few tools you need to explain a screenshot.
 
-<p>Capture, draw, highlight, extract text, and share — without interrupting your desktop workflow.</p>
+![Editor with a fresh capture](docs/assets/editor-overview.png)
 
-<p>
-  <img alt="GNOME Shell" src="https://img.shields.io/badge/GNOME-Shell-3584E4?style=for-the-badge&logo=gnome&logoColor=white" />
-  <img alt="Linux" src="https://img.shields.io/badge/Platform-Linux-2E3436?style=for-the-badge&logo=linux&logoColor=white" />
-  <img alt="GJS" src="https://img.shields.io/badge/Built%20with-GJS-9141AC?style=for-the-badge&logo=javascript&logoColor=white" />
-  <img alt="Local-first" src="https://img.shields.io/badge/Privacy-Local--first-26A269?style=for-the-badge" />
-</p>
+## Workflow
 
-<p>
-  <a href="#-features">Features</a> ·
-  <a href="#-preview">Preview</a> ·
-  <a href="#-installation">Installation</a> ·
-  <a href="#-how-it-works">How it works</a> ·
-  <a href="#-roadmap">Roadmap</a>
-</p>
+1. Take a screenshot with GNOME, as usual (for example `Print Screen`).
+2. The editor opens with the capture.
+3. Mark it: arrow, box, text or a freehand pen stroke. Hide what should not be shared.
+4. Press **Copiar** (`Ctrl+Shift+C`) and paste it in your AI chat with `Ctrl+V`.
 
-<img src="docs/assets/ui-overview.png" width="920" alt="Screenshot Draw UI concepts: pen, text, shapes, and crop" />
+**Salvar** (`Ctrl+S`) opens a save dialog that suggests `…-anotada.png` in the capture's folder. The original file is never overwritten unless you pick its name in the dialog.
 
-<sub>Four interface concepts illustrating the planned contextual editing experience. These are design mockups, not a live application recording.</sub>
+![Arrow, box, text and pen annotations](docs/assets/annotations.png)
 
-</div>
+## Tools
 
----
+| Tool | Key | What it does |
+| --- | :--: | --- |
+| Move | `V` | Select, move, resize and delete annotations (`Delete`). |
+| Pen | `P` | Freehand stroke. |
+| Arrow | `A` | Drag to draw an arrow. |
+| Rectangle | `R` | Drag to draw a box. |
+| Text | `T` | Click and type. `Esc` or click away to finish. |
+| Hide | `H` | Drag over a region: **Pixelar** blurs it into blocks, **Preto** covers it in black. Applied to the image immediately. |
+| Crop | `C` | Move and resize the frame, then **Aplicar** (`Enter`) or **Cancelar** (`Esc`). |
 
-## ✨ Overview
+![Hide tool with the Pixelar and Preto modes](docs/assets/hide.png)
 
-**Screenshot Draw** is a GNOME Shell extension that detects new screenshots in a configured folder and opens them in an annotation editor. It combines practical drawing tools, text recognition, and quick export actions in a workflow designed to feel at home on Linux.
+Hide and crop change the pixels, so the hidden content is gone from the copy and the saved file, not just covered.
 
-> **Design philosophy:** Keep the primary toolbar simple. Reveal advanced controls only when they are relevant to the selected tool.
+![Crop frame with apply and cancel](docs/assets/crop.png)
 
-## 🧰 Features
+### Colour and thickness
 
-| | Capability | What it does |
-| :--: | --- | --- |
-| 📸 | **Automatic capture detection** | Watch a configured screenshot folder and open new screenshots for editing. |
-| ✏️ | **Freehand drawing** | Draw directly over your screenshot. |
-| ◻️ | **Shapes & arrows** | Mark important areas with rectangles, circles, and arrows. |
-| 🔤 | **Text annotations** | Add explanatory text to an image. |
-| 🧩 | **Pixelation** | Visually obscure selected regions before sharing. |
-| 🔎 | **OCR** | Extract text locally using Tesseract, when installed. |
-| 📋 | **Quick copy** | Copy your result to the clipboard. |
-| 💾 | **Save to disk** | Export an annotated image without a separate editing app. |
+The colour dropdown opens a palette of 15 colours. The thickness dropdown holds a slider from 2 to 24 px that shows its value. Text size follows the slider. Both apply to the selected annotation, and to new ones.
 
-**Private by design.** Screenshot editing and OCR are intended to run locally; no cloud service is required for the described workflow.
+![Colour palette open](docs/assets/colors.png)
 
-> **Privacy note:** Pixelation and blur are forms of visual obscuring, not guaranteed secure redaction. For passwords, tokens, and other highly sensitive data, use a fully opaque cover or remove the information before sharing.
+### Shortcuts
 
-## 🖼️ Preview
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+Z` / `Ctrl+Shift+Z` (or `Ctrl+Y`) | Undo / redo |
+| `Ctrl+Shift+C` | Copy image |
+| `Ctrl+S` | Save as |
+| `Ctrl+0` / `Ctrl+1` / `Ctrl++` / `Ctrl+-` | Fit / 100% / zoom in / zoom out |
+| `Esc` (with the palette open) | Close the palette only |
+| Mouse wheel | Pan. `Ctrl` + wheel zooms. Middle button or `Space` + drag also pans. |
 
-<div align="center">
+## Requirements
 
-<img src="docs/assets/editor-preview.png" width="920" alt="Current Screenshot Draw editor interface" />
+- GNOME Shell 45 to 51.
+- `gjs` (the editor runs in its own process).
+- GTK 4.10 or newer and WebKitGTK 6.0.
+- For the install script: `python3`, `glib-compile-schemas` (from `glib2`), `unzip`.
 
-<sub>Current editor screenshot supplied for this project.</sub>
-
-</div>
-
-### Contextual toolbars — design direction
-
-The proposed interface uses **two coordinated toolbars**:
-
-1. **Primary toolbar:** Persistent navigation, editing tools, undo/redo, zoom, OCR, copy, and finish actions.
-2. **Contextual toolbar:** Changes according to the active tool, so you only see relevant settings.
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/assets/pen-mode.png" alt="Pen mode UI concept" width="440" />
-      <br /><strong>✏️ Pen</strong><br />Color · Stroke width · Tip presets
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/assets/text-mode.png" alt="Text mode UI concept" width="440" />
-      <br /><strong>🔤 Text</strong><br />Font · Size · Color · Formatting
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <img src="docs/assets/shapes-mode.png" alt="Shapes mode UI concept" width="440" />
-      <br /><strong>▢ Shapes</strong><br />Shape · Fill · Outline · Thickness
-    </td>
-    <td align="center">
-      <img src="docs/assets/crop-mode.png" alt="Crop mode UI concept" width="440" />
-      <br /><strong>✂️ Crop</strong><br />Handles · Aspect ratio · Confirm / Cancel
-    </td>
-  </tr>
-</table>
-
-> These four modes represent the **UI direction**, not a guarantee that every illustrated control is already implemented. See the [roadmap](#-roadmap) for planned work.
-
-### Animated walkthrough
-
-A real recorded demo will be added when the contextual editing workflow is ready. To include it later, save your screen recording as `docs/assets/demo.gif` and replace the comment below with an image tag.
-
-<!-- Once recorded, uncomment the following line:
-<p align="center"><img src="docs/assets/demo.gif" width="920" alt="Screenshot Draw workflow demonstration" /></p>
--->
-
-## ⚡ How it works
-
-```text
-GNOME screenshot
-      │
-      ▼
-Configured screenshots folder
-      │
-      ▼
-Screenshot Draw detects a new image
-      │
-      ▼
-Open annotation editor
-      │
-      ├── Draw / Annotate / Pixelate
-      ├── Recognize text (Tesseract OCR)
-      └── Save / Copy
-```
-
-**First-time setup:** Open the extension's preferences and choose the folder where GNOME saves your screenshots. Detection relies on this configured folder.
-
-## 📦 Installation
-
-### Requirements
-
-- Linux desktop running **GNOME Shell 45 or newer** (metadata declares 45–51; only versions you have tested should be published).
-- `gjs`, `gnome-extensions`, `glib-compile-schemas` (usually provided by `glib2` / `gjs` / `gnome-shell` packages).
-- **Editor window:** GTK 4.10+ with WebKitGTK 6.0 (preferred). If unavailable, the editor falls back to GTK 3 with WebKit2GTK 4.1 (see [Limitations](#known-limitations)).
-- **Optional OCR:** the `tesseract` command and at least one language pack (see below).
-
-No network access is used at runtime, and no images or text leave your machine.
-
-### 1. Clone the project
+## Installation
 
 ```bash
 git clone https://github.com/ThiagoAciole/screenshot-draw.git
 cd screenshot-draw
-```
-
-### 2. Install locally
-
-```bash
-chmod +x install.sh
 ./install.sh
-```
-
-The installation script builds the extension package and installs it for your user. If GNOME does not immediately recognize the new version, reload your desktop session.
-
-### 3. Reload GNOME Shell
-
-| Session | What to do |
-| --- | --- |
-| **Wayland** | Log out and log back in. |
-| **X11** | Press `Alt` + `F2`, enter `r`, then press `Enter`. |
-
-### 4. Enable the extension
-
-Use the **Extensions** app or run:
-
-```bash
 gnome-extensions enable screenshot-draw@thiagoac.io
 ```
 
-Open the extension preferences to configure your screenshots directory.
+Then reload GNOME Shell (Wayland: log out and back in; X11: `Alt+F2`, `r`).
 
-### Optional: install OCR support
+`install.sh` builds the package with `package.sh`, copies it to `~/.local/share/gnome-shell/extensions/` and registers the editor's desktop entry and icon.
 
-OCR runs the system `tesseract` program on the image currently shown in the editor (with annotations and redactions applied). Nothing is downloaded.
+To build the package without installing, run `./package.sh`. It writes `screenshot-draw@thiagoac.io.shell-extension.zip`.
 
-Language selection: the editor uses **Portuguese (`por`)** and **English (`eng`)** when installed, combining them when both exist. If neither is installed, it uses the first other installed language. If no language pack is found, the editor says so instead of failing silently.
+### Choosing the screenshots folder
 
-<details>
-<summary><strong>Ubuntu / Debian</strong></summary>
+Open the extension's preferences to pick the folder to watch. If none is set, the extension looks for `Pictures/Screenshots` (or `Capturas de pantalla` / `Capturas`) and then falls back to `Pictures`.
 
-```bash
-sudo apt install tesseract-ocr tesseract-ocr-por tesseract-ocr-eng
-```
+## Privacy
 
-</details>
+- The editor page has no network access: its Content Security Policy sets `connect-src 'none'`, and it loads no remote code.
+- Everything the extension reads or writes is a local file in the folder you chose.
+- Fabric.js 5.3 (MIT) is bundled in `extension/editor/ui/assets/`, so nothing is fetched at runtime.
 
-<details>
-<summary><strong>Fedora</strong></summary>
+## How it works
 
-```bash
-sudo dnf install tesseract tesseract-langpack-por tesseract-langpack-eng
-```
-
-</details>
-
-<details>
-<summary><strong>Arch Linux</strong></summary>
-
-```bash
-sudo pacman -S tesseract tesseract-data-por tesseract-data-eng
-```
-
-</details>
-
-Check what is installed with `tesseract --list-langs`.
-
-## 🏗️ Architecture
-
-Three processes cooperate. Only the first one runs inside GNOME Shell.
-
-| Process | Entry point | Responsibility |
-| --- | --- | --- |
-| GNOME Shell extension | `extension/extension.js` | Watches the screenshots folder and starts one editor per new capture. |
-| Preferences | `extension/prefs.js` | GTK/Adwaita window for choosing the folder. Runs outside GNOME Shell. |
-| Editor | `extension/editor/main.js` | Separate `gjs` process with GTK and WebKitGTK. Owns the window, file writes, clipboard and OCR. |
-
-Inside the editor, the webview renders `editor/ui/` (plain ES modules, no bundler, no network):
+Two processes: the extension runs inside GNOME Shell and only watches the screenshots folder. The editor runs in its own `gjs` process, because GTK and WebKit must stay out of the Shell.
 
 ```text
-extension/editor/
-  main.js                   GTK window, WebKit security policy, bridge wiring
-  lib/
-    toolkit.js              GTK4/WebKit 6 or GTK3/WebKit2 4.1 loader
-    bridge.js               validated message handling shared by both toolkits
-    host-gtk4.js            dialogs, clipboard and saving for GTK4
-    host-gtk3.js            the same for GTK3
-    image-format.js         PNG/JPEG detection and data-URL validation
-    ocr.js                  Tesseract discovery, language choice, temporary files
-  ui/
-    index.html, styles/     layout and design tokens (Adwaita-inspired, own values)
-    js/
-      app.js                composition root
-      core/                 canvas, history (undo/redo), viewport, export, bridge, tool controller
-      state/                tool state, document state, UI state (kept separate)
-      tools/                select, pen, text, shapes, crop, redact
-      components/           toolbars (emit actions only), notifications, dialogs, OCR panel, icons
-    assets/fabric.min.js    Fabric.js 5.3.0 (MIT), bundled locally
+extension/
+  extension.js            watches the screenshots folder, starts one editor per capture
+  prefs.js                folder setting (libadwaita preferences page)
+  schemas/                GSettings schema
+  editor/main.js          GTK 4 window + WebKit view, navigation policy
+  editor/lib/
+    bridge.js             validates messages from the page; save, copy, close
+    host.js               clipboard, save dialog, window
+    image-format.js       PNG/JPEG detection, data-URL validation
+    fs.js                 atomic file write
+  editor/ui/
+    index.html            the page loaded in WebKit
+    styles/               design tokens and app styles
+    js/editor.js          Fabric.js canvas, zoom and pan, tools, crop, export
+    js/toolbar.js         renders the toolbar and reports actions
+    js/history.js         undo/redo over document snapshots
+    js/image-ops.js       crop and hide on the pixels
+    js/options.js         colours, thicknesses, hide modes
+    js/components/        icons (Adwaita, Lucide and hand-made)
+    assets/               Fabric.js and icon files, see assets/icons/ATTRIBUTION.md
 ```
 
 Key rules:
 
-- Annotations are stored in **image pixels**. Zoom and pan change only the view, so exports always use the native resolution.
-- Toolbars emit actions and never call tool internals. The tool controller decides which tool handles an event and which options panel to show.
-- Every change to annotations or the base image is recorded for undo/redo. Reset (“Remove all annotations”) is a separate, confirmed command and is also undoable.
-- The editor starts only after the page reports `ready`, so the capture is never sent before the page can receive it.
+- Annotations are stored in **image pixels**. Zoom and pan change only the view, so copies and saves are always at the capture's native resolution.
+- Hide and crop write into the base image. Undo keeps earlier versions of the image in memory only while the editor is open.
+- The editor reports each file it saves, so the watcher never reopens the editor's own output.
 
-### Design principles
+## Development
 
-- **Contextual by default** — one main toolbar, plus controls for the selected tool.
-- **Local-first** — screenshots and OCR stay on the device.
-- **Lightweight** — no framework, no bundler, no remote assets.
-- **GNOME-friendly** — follows GNOME interaction patterns. The editor is a WebKit page styled in an Adwaita-like way; it is **not** Libadwaita.
+Icons are generated, so regenerate instead of editing them by hand:
 
-### Privacy and redaction
+- `tools/build-icons.js` builds `components/icon-set.js` from the Adwaita and Lucide icons.
+- `tools/build-custom-icons.js` builds `components/icon-custom.js` from the SVGs in `docs/icones/`.
 
-- **Pixelate** and **Hide (solid)** are applied to the image when you confirm them. Annotations that touch the area are merged into it first, so moving or deleting them cannot reveal the original pixels in the saved file.
-- Pixelation makes text hard to read. It is **not** a guarantee of secrecy for passwords or tokens. Use *Hide (solid)* for those.
-- Undo keeps the previous pixels in memory while the editor is open. They are never written to disk unless you save an earlier state.
-
-## 🗺️ Roadmap
-
-Status of the items below in the current editor. "Implemented" means covered by the automated tests listed under Development; manual checks on other desktops are still pending.
-
-- [x] Contextual toolbar: main toolbar on top, options for the active tool at the bottom.
-- [x] Pen with a 1–40 px thickness slider, colour swatches and a live tip preview.
-- [x] Text: installed font family, size, colour, bold, italic, underline and alignment, applied to the selected object.
-- [x] Shapes: rectangle, rounded rectangle, ellipse/circle, arrow and line; drag in any direction; border, fill and no-fill options.
-- [x] Crop with a preview, eight handles, rule of thirds, 1:1 / 4:3 / 16:9 ratios; Apply, Cancel and undo.
-- [x] Pixelate and solid cover with a block-size control and an explicit Apply.
-- [x] Undo/redo for drawing, styling, moving, deleting, cropping and redaction; separate confirmed reset.
-- [x] Export at native resolution after zoom, pan, and crop.
-- [ ] Keyboard-only editing of object positions.
-- [ ] Libadwaita window shell (the editor is still a WebKit page).
-- [ ] Animated demo recording.
-- [ ] Verified runs on GNOME Shell versions other than the one used for development.
-
-## 🛠️ Development
+## Tests
 
 ```bash
-# Build the extension package (checks the schema and that every required file exists)
-./package.sh
-
-# Build and install for the current user
-./install.sh
-
-# Run the editor on an image without installing the extension
-gjs -m extension/editor/main.js ~/Pictures/Screenshots/example.png
-
-# Force the GTK3 fallback (for testing)
-SCREENSHOT_DRAW_TOOLKIT=gtk3 gjs -m extension/editor/main.js example.png
-
-# Show editor logs (page console and bridge messages)
-SCREENSHOT_DRAW_DEBUG=1 gjs -m extension/editor/main.js example.png
-
-# Validate the GSettings schema
-glib-compile-schemas --strict --dry-run extension/schemas/
-
-# Inspect extension information
-gnome-extensions info screenshot-draw@thiagoac.io
+tests/run-all.sh
 ```
 
-### Tests
+- `tests/check-syntax.sh`: syntax of every JavaScript module and the GSettings schema.
+- `tests/native/native-tests.js`: bridge validation, save and copy with a fake host, real file writes.
+- `tests/extension/monitor-tests.js`: the folder watcher with the real `extension.js`.
+- `tests/ui/e2e.js`: the editor page in Chromium with real mouse and keyboard events. It checks the exported pixels, not only the state. Needs `PLAYWRIGHT_CORE` (path to `playwright-core`) and `CHROME_PATH` (default `/usr/bin/google-chrome`); without them this step is skipped.
 
-```bash
-tests/run-all.sh                 # syntax, schema, native bridge, screenshot watcher
-PLAYWRIGHT_CORE=/path/to/playwright-core CHROME_PATH=/usr/bin/google-chrome node tests/ui/e2e.js
-SD_OCR_PNG=/path/to/hello.png gjs -m tests/native/native-tests.js   # also runs real Tesseract
-```
+The tests do not start GNOME Shell or the GTK window. Check a real session by hand before a release: take a screenshot, confirm the editor opens, then try copy, save and the hide tool.
 
-- `tests/native/` checks the bridge (message validation, save/overwrite/save-as, failure handling) and OCR with the real `tesseract` when `SD_OCR_PNG` is set.
-- `tests/extension/` loads the real `extension.js` with only GNOME Shell's base class replaced, and checks watcher behaviour (rapid captures, no loops, partial files, folder changes).
-- `tests/ui/` drives the real editor page in Chromium with mouse and keyboard events, and checks the state and exported pixels.
+The screenshots in `docs/assets/` were generated from the editor page in Chromium with a neutral sample capture.
 
-These tests do **not** start GNOME Shell. Checking the extension inside a real session is still manual (see below).
+## Version history
 
-For changes to an installed extension, you may need to log out and back in on Wayland before the updated code loads.
+The previous full editor (with OCR, contextual toolbars, a GTK 3 fallback and more shapes) is kept on the `versao-full` branch.
 
-## ⚠️ Known limitations
+## Known limitations
 
-- The extension itself has not been loaded inside a running GNOME Shell in this development cycle. The watcher logic is tested with the real code, but the GNOME integration needs a manual check before release.
-- The editor was tested on GTK4 + WebKitGTK 6.0 (Wayland) and the GTK3 + WebKit2GTK 4.1 fallback with an automated probe. X11, HiDPI scaling and other GPU drivers have not been checked.
-- The editor window is a WebKit page with Adwaita-inspired styling. It is not a Libadwaita widget tree.
-- OCR depends on the Tesseract version and the installed language packs. Results are only as good as the image.
-- Saving over the original capture asks for confirmation. *Save as…* never overwrites silently.
-- Editor preferences are unchanged: a previous configuration under an older, mismatched schema id was never valid, so no migration is performed.
+- Tested on GTK 4 + WebKitGTK 6. The GTK window has not been checked on every GNOME version.
+- Hide with *Pixelar* is not a guarantee of secrecy for passwords or tokens. Use *Preto* for those.
+- No OCR in this version.
 
-## 🤝 Contributing
+## Credits
 
-Issues, feedback, bug reports, and pull requests are welcome. For a substantial change, open an issue first to discuss behavior, compatibility, and UI consistency.
+- Icons: Adwaita (LGPL-3.0 / CC-BY-SA-3.0) and Lucide (ISC). See `extension/editor/ui/assets/icons/ATTRIBUTION.md`.
+- Fabric.js 5.3 (MIT).
 
-- [Browse issues](https://github.com/ThiagoAciole/screenshot-draw/issues)
-- [Open a pull request](https://github.com/ThiagoAciole/screenshot-draw/pulls)
+## License
 
-## 📄 License
-
-A license has not been specified in the provided project information. Add a `LICENSE` file and update this section when a license is selected.
-
----
-
-<div align="center">
-
-<p><strong>Built for a faster, cleaner GNOME screenshot workflow.</strong></p>
-
-<p>Made by <a href="https://github.com/ThiagoAciole"><strong>Thiago Aciole</strong></a> · <a href="https://github.com/ThiagoAciole/screenshot-draw">GitHub repository</a></p>
-
-</div>
+No license has been specified yet. Add a `LICENSE` file and update this section when one is chosen.
