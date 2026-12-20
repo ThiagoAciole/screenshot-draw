@@ -26,20 +26,24 @@ export class Extension {
   }
 }`), null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
 
+const emptyStub = `${work}/empty.js`;
+Gio.File.new_for_path(emptyStub).replace_contents(new TextEncoder().encode("export const messageTray = {}; export const PACKAGE_VERSION = '48.0';"), null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
+
 // Real extension source with only its GNOME Shell import redirected to the stub.
 const real = new TextDecoder().decode(Gio.File.new_for_path(`${repo}/extension/extension.js`).load_contents(null)[1]);
 const rewritten = real.replace(
   'import { Extension } from "resource:///org/gnome/shell/extensions/extension.js";',
   `import { Extension } from "file://${stubPath}";`,
 );
+const rewrittenAll = rewritten.replace(/"resource:\/\/\/org\/gnome\/shell\/(ui|misc)\/[^"]+"/g, `"file://${emptyStub}"`);
 if (rewritten === real) throw new Error("Import line not found in extension.js");
 const copyPath = `${work}/extension.js`;
-Gio.File.new_for_path(copyPath).replace_contents(new TextEncoder().encode(rewritten), null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
+Gio.File.new_for_path(copyPath).replace_contents(new TextEncoder().encode(rewrittenAll), null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
 const { default: ScreenshotDrawExtension } = await import(`file://${copyPath}`);
 
 class RecordingExtension extends ScreenshotDrawExtension {
   constructor(p) { super(p); this.launches = []; }
-  _launchEditor(imagePath) {
+  _notifyCapture(imagePath) {
     this.launches.push(imagePath);
     this._markHandled(imagePath);
   }

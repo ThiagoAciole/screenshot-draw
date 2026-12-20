@@ -64,6 +64,8 @@ export function createBridge({ imagePath, host, onReady = () => {} }) {
     }
     host.reportSaved(path);
     reply({ type: "saved", ok: true, path });
+    // The work is done: close the editor window (and with it the process).
+    host.close();
   }
 
   function copyImage(data) {

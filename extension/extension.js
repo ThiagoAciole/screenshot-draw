@@ -1,11 +1,15 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 import { Extension } from "resource:///org/gnome/shell/extensions/extension.js";
+import * as Main from "resource:///org/gnome/shell/ui/main.js";
+import * as MessageTray from "resource:///org/gnome/shell/ui/messageTray.js";
+import * as Config from "resource:///org/gnome/shell/misc/config.js";
 
 /**
  * Screenshot Draw
  *
- * Watches the screenshots folder and opens each new capture in the editor.
+ * Watches the screenshots folder and shows a notification for each new capture.
+ * Clicking the notification (or its "Annotate" action) opens the editor.
  * The editor runs in a separate GJS process (editor/main.js) because GTK and
  * WebKitGTK must not be loaded inside the GNOME Shell process.
  */
@@ -24,6 +28,7 @@ export default class ScreenshotDrawExtension extends Extension {
     this._handled = new Map(); // path -> expiry timestamp (ms)
     this._running = new Set(); // paths with an editor process alive
     this._sources = new Set(); // GLib source ids to remove on disable()
+    this._traySource = null; // notification source, created on first capture
 
     this._settings = this.getSettings();
     this._settingsId = this._settings.connect(
@@ -47,6 +52,10 @@ export default class ScreenshotDrawExtension extends Extension {
     }
     for (const source of this._sources) GLib.source_remove(source);
     this._sources.clear();
+    if (this._traySource) {
+      this._traySource.destroy();
+      this._traySource = null;
+    }
 
     this._settings = null;
     this._handled.clear();
@@ -153,7 +162,7 @@ export default class ScreenshotDrawExtension extends Extension {
     }
 
     if (size > 0 && size === lastSize && this._hasImageSignature(file)) {
-      this._launchEditor(path);
+      this._notifyCapture(path);
       return;
     }
     if (attempt >= STABLE_MAX_ATTEMPTS) {
@@ -182,7 +191,48 @@ export default class ScreenshotDrawExtension extends Extension {
     }
   }
 
+  _getTraySource() {
+    if (this._traySource) return this._traySource;
+    const legacy = Number.parseInt(Config.PACKAGE_VERSION, 10) < 46;
+    const source = legacy
+      ? new MessageTray.Source("Screenshot Draw", "applets-screenshooter-symbolic")
+      : new MessageTray.Source({
+        title: "Screenshot Draw",
+        iconName: "applets-screenshooter-symbolic",
+      });
+    source.connect("destroy", () => {
+      if (this._traySource === source) this._traySource = null;
+    });
+    Main.messageTray.add(source);
+    this._traySource = source;
+    return source;
+  }
+
+  /**
+   * Shows a notification with the capture thumbnail. It stays in the notification
+   * list until dismissed; clicking it opens the editor.
+   */
+  _notifyCapture(path) {
+    try {
+      const source = this._getTraySource();
+      const title = "Captura de tela salva";
+      const body = "Clique para anotar a imagem.";
+      const legacy = Number.parseInt(Config.PACKAGE_VERSION, 10) < 46;
+      const notification = legacy
+        ? new MessageTray.Notification(source, title, body)
+        : new MessageTray.Notification({ source, title, body });
+      notification.gicon = new Gio.FileIcon({ file: Gio.File.new_for_path(path) });
+      notification.addAction("Anotar", () => this._launchEditor(path));
+      notification.connect("activated", () => this._launchEditor(path));
+      if (legacy) source.showNotification(notification);
+      else source.addNotification(notification);
+    } catch (e) {
+      console.error(`[Screenshot Draw] Could not show notification: ${e.message}`);
+    }
+  }
+
   _launchEditor(imagePath) {
+    if (this._running.has(imagePath)) return;
     const editorPath = GLib.build_filenamev([this.path, "editor", "main.js"]);
     if (!Gio.File.new_for_path(editorPath).query_exists(null)) {
       console.error(`[Screenshot Draw] Editor not found: ${editorPath}`);

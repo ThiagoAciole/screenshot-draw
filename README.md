@@ -1,8 +1,8 @@
 # Screenshot Draw
 
-**Annotate a screenshot in seconds, then paste it into an AI chat.**
+**Quick screenshot annotation for GNOME.**
 
-Screenshot Draw is a GNOME Shell extension. When GNOME saves a new screenshot, it opens a small editor so you can point at the error, hide anything sensitive, and copy the result to the clipboard. Nothing leaves your machine.
+Screenshot Draw is a GNOME Shell extension. When GNOME saves a new screenshot, it posts a notification with a thumbnail so you can open a compact editor, annotate or hide sensitive areas, and copy or save the result. Nothing leaves your machine.
 
 It is deliberately not an image editor. There are no layers, filters or text styling: just the few tools you need to explain a screenshot.
 
@@ -11,11 +11,11 @@ It is deliberately not an image editor. There are no layers, filters or text sty
 ## Workflow
 
 1. Take a screenshot with GNOME, as usual (for example `Print Screen`).
-2. The editor opens with the capture.
+2. Click the notification (or its **Anotar** action) to open the editor.
 3. Mark it: arrow, box, text or a freehand pen stroke. Hide what should not be shared.
-4. Press **Copiar** (`Ctrl+Shift+C`) and paste it in your AI chat with `Ctrl+V`.
+4. Press **Copiar** (`Ctrl+Shift+C`) to copy the result to the clipboard.
 
-**Salvar** (`Ctrl+S`) opens a save dialog that suggests `…-anotada.png` in the capture's folder. The original file is never overwritten unless you pick its name in the dialog.
+**Salvar** (`Ctrl+S`) opens a save dialog that suggests `…-anotada.png` in the capture's folder and closes the editor after saving. The original file is never overwritten unless you pick its name in the dialog.
 
 ![Arrow, box, text and pen annotations](docs/assets/annotations.png)
 
@@ -92,7 +92,7 @@ Two processes: the extension runs inside GNOME Shell and only watches the screen
 
 ```text
 extension/
-  extension.js            watches the screenshots folder, starts one editor per capture
+  extension.js            watches the screenshots folder, notifies and starts the editor on click
   prefs.js                folder setting (libadwaita preferences page)
   schemas/                GSettings schema
   editor/main.js          GTK 4 window + WebKit view, navigation policy
@@ -158,4 +158,4 @@ The previous full editor (with OCR, contextual toolbars, a GTK 3 fallback and mo
 
 ## License
 
-No license has been specified yet. Add a `LICENSE` file and update this section when one is chosen.
+MIT — see [LICENSE](LICENSE).

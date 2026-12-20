@@ -1,0 +1,6 @@
+*.shell-extension.zip
+extension.zip
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/

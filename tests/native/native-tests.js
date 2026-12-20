@@ -112,6 +112,7 @@ const imagePath = `${TMP}/Screenshot.png`;
       && host.dialogs[0].folder === GLib.path_get_dirname(imagePath));
   check("save: cancel is reported as cancelled", host.replies.at(-1)?.cancelled === true);
   check("save: cancel writes nothing", host.saved.length === 0);
+  check("save: cancel keeps the window open", host.closed === 0);
 }
 
 {
@@ -124,6 +125,7 @@ const imagePath = `${TMP}/Screenshot.png`;
   check("save: a name without .png gets the extension", written.query_exists(null));
   check("save: written bytes are the PNG sent", contents.length === pngBytes.length);
   check("save: the editor reports the saved path", host.saved.length === 1 && host.saved[0] === `${target}.png`);
+  check("save: window closes after a successful save", host.closed === 1);
   check("save: reply confirms with the path", host.replies.at(-1)?.ok === true && host.replies.at(-1)?.path === `${target}.png`);
 }
 
